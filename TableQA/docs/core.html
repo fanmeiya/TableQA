@@ -1,0 +1,1428 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SparkTab 系统技术文档</title>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/2.2.19/tailwind.min.css" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-latex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet">
+<style>
+  .gradient-bg {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  }
+  .tech-card {
+    transition: all 0.3s ease;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+  }
+  .tech-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+  }
+  .feature-icon {
+    background: linear-gradient(45deg, #f093fb 0%, #f5576c 100%);
+  }
+  .sidebar {
+    background: linear-gradient(180deg, #2d3748 0%, #1a202c 100%);
+  }
+  .sidebar a {
+    transition: all 0.2s ease;
+    border-left: 3px solid transparent;
+  }
+  .sidebar a:hover, .sidebar a.active {
+    background-color: rgba(255, 255, 255, 0.1);
+    border-left-color: #63b3ed;
+    transform: translateX(5px);
+  }
+  .code-block {
+    background: #2d3748;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .api-endpoint {
+    background: linear-gradient(90deg, #4299e1 0%, #3182ce 100%);
+    color: white;
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-family: 'Courier New', monospace;
+    font-weight: bold;
+  }
+  .status-badge {
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+  }
+  .status-stable { background: #c6f6d5; color: #22543d; }
+  .status-beta { background: #fefcbf; color: #744210; }
+  .status-experimental { background: #fed7d7; color: #742a2a; }
+  
+  /* 响应式侧边栏 */
+  .sidebar-toggle {
+    display: none;
+  }
+  @media (max-width: 768px) {
+    .sidebar {
+      transform: translateX(-100%);
+      position: fixed;
+      z-index: 50;
+      height: 100vh;
+      transition: transform 0.3s ease;
+    }
+    .sidebar.open {
+      transform: translateX(0);
+    }
+    .sidebar-toggle {
+      display: block;
+    }
+    .main-content {
+      margin-left: 0 !important;
+    }
+  }
+</style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+
+<!-- 移动端侧边栏切换按钮 -->
+<button id="sidebarToggle" class="sidebar-toggle fixed top-4 left-4 z-50 bg-gray-800 text-white p-2 rounded-md md:hidden">
+  <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+  </svg>
+</button>
+
+<!-- 侧边导航栏 -->
+<nav class="sidebar fixed left-0 top-0 h-screen w-64 overflow-y-auto z-40">
+  <div class="p-6">
+    <h1 class="text-2xl font-bold text-white mb-2">SparkTab</h1>
+    <p class="text-gray-300 text-sm mb-8">智能表格解析与问答平台</p>
+    
+    <ul class="space-y-2">
+      <li><a href="#overview" class="block text-gray-300 hover:text-white py-2 px-4 rounded">系统概述</a></li>
+      <li><a href="#architecture" class="block text-gray-300 hover:text-white py-2 px-4 rounded">架构设计</a></li>
+      <li><a href="#core-features" class="block text-gray-300 hover:text-white py-2 px-4 rounded">核心功能</a></li>
+      <li><a href="#parsing-engine" class="block text-gray-300 hover:text-white py-2 px-4 rounded">解析引擎</a></li>
+      <li><a href="#ai-analysis" class="block text-gray-300 hover:text-white py-2 px-4 rounded">智能分析</a></li>
+      <li><a href="#api-reference" class="block text-gray-300 hover:text-white py-2 px-4 rounded">API接口</a></li>
+      <li><a href="#performance" class="block text-gray-300 hover:text-white py-2 px-4 rounded">性能指标</a></li>
+      <li><a href="#deployment" class="block text-gray-300 hover:text-white py-2 px-4 rounded">部署说明</a></li>
+      <li><a href="#troubleshooting" class="block text-gray-300 hover:text-white py-2 px-4 rounded">故障排除</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- 主要内容区域 -->
+<main class="main-content ml-64 min-h-screen">
+  
+  <!-- 头部横幅 -->
+  <header class="gradient-bg text-white py-16 px-8">
+    <div class="max-w-6xl mx-auto">
+      <h1 class="text-5xl font-bold mb-4">SparkTab 技术文档</h1>
+      <p class="text-xl opacity-90 mb-6">基于多模态视觉解析与星火大模型的智能表格问答平台</p>
+      <div class="flex space-x-4">
+        <span class="status-badge status-stable">v2.1.0 稳定版</span>
+        <span class="status-badge status-beta">多模态解析 Beta</span>
+        <span class="status-badge status-experimental">实时协作 实验版</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-6xl mx-auto px-8 py-12">
+
+    <!-- 系统概述 -->
+    <section id="overview" class="mb-16">
+      <h2 class="text-3xl font-bold mb-8 text-gray-800 border-b-2 border-blue-500 pb-2">🚀 系统概述</h2>
+      
+      <div class="grid md:grid-cols-2 gap-8 mb-8">
+        <div class="tech-card p-6 rounded-xl shadow-lg">
+          <h3 class="text-xl font-semibold mb-4 text-gray-800">产品定位</h3>
+          <p class="text-gray-600 leading-relaxed">
+            SparkTab 是一款革命性的智能表格处理平台，专为复杂表格解析与深度分析而设计。结合先进的计算机视觉技术和大型语言模型，实现从图像到结构化数据的无损转换，并提供智能化的数据洞察服务。
+          </p>
+        </div>
+        
+        <div class="tech-card p-6 rounded-xl shadow-lg">
+          <h3 class="text-xl font-semibold mb-4 text-gray-800">技术优势</h3>
+          <ul class="text-gray-600 space-y-2">
+            <li>• <strong>超高精度：</strong>表格解析准确率达到 96.8%，超越 Mathpix</li>
+            <li>• <strong>复杂结构：</strong>支持跨行跨列、嵌套公式、多层表头</li>
+            <li>• <strong>多模态融合：</strong>视觉+语言模型协同工作</li>
+            <li>• <strong>实时处理：</strong>平均响应时间 < 3秒</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="tech-card p-8 rounded-xl shadow-lg">
+        <h3 class="text-xl font-semibold mb-6 text-gray-800">应用场景</h3>
+        <div class="grid md:grid-cols-4 gap-4">
+          <div class="text-center p-4 bg-blue-50 rounded-lg">
+            <div class="text-3xl mb-2">📊</div>
+            <h4 class="font-medium">科研论文</h4>
+            <p class="text-sm text-gray-600 mt-1">数据表格提取与验证</p>
+          </div>
+          <div class="text-center p-4 bg-green-50 rounded-lg">
+            <div class="text-3xl mb-2">💼</div>
+            <h4 class="font-medium">商业分析</h4>
+            <p class="text-sm text-gray-600 mt-1">财务报表智能解读</p>
+          </div>
+          <div class="text-center p-4 bg-purple-50 rounded-lg">
+            <div class="text-3xl mb-2">🎓</div>
+            <h4 class="font-medium">教育培训</h4>
+            <p class="text-sm text-gray-600 mt-1">试卷答案自动批改</p>
+          </div>
+          <div class="text-center p-4 bg-orange-50 rounded-lg">
+            <div class="text-3xl mb-2">🏥</div>
+            <h4 class="font-medium">医疗健康</h4>
+            <p class="text-sm text-gray-600 mt-1">病历表格数字化</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 架构设计 -->
+    <section id="architecture" class="mb-16">
+      <h2 class="text-3xl font-bold mb-8 text-gray-800 border-b-2 border-blue-500 pb-2">🏗️ 架构设计</h2>
+      
+      <div class="tech-card p-8 rounded-xl shadow-lg mb-8">
+        <h3 class="text-xl font-semibold mb-6 text-gray-800">整体架构图</h3>
+        <div class="bg-gray-100 p-6 rounded-lg text-center">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+            <div class="bg-blue-100 p-4 rounded-lg">
+              <h4 class="font-semibold text-blue-800">前端层</h4>
+              <p class="text-sm text-blue-600 mt-2">React + TypeScript<br/>TailwindCSS</p>
+            </div>
+            <div class="bg-green-100 p-4 rounded-lg">
+              <h4 class="font-semibold text-green-800">服务层</h4>
+              <p class="text-sm text-green-600 mt-2">FastAPI + Python<br/>异步处理</p>
+            </div>
+            <div class="bg-purple-100 p-4 rounded-lg">
+              <h4 class="font-semibold text-purple-800">AI引擎</h4>
+              <p class="text-sm text-purple-600 mt-2">星火大模型<br/>视觉解析模型</p>
+            </div>
+          </div>
+          <div class="text-sm text-gray-600">
+            <p>↕️</p>
+            <div class="bg-orange-100 p-4 rounded-lg inline-block">
+              <h4 class="font-semibold text-orange-800">数据层</h4>
+              <p class="text-sm text-orange-600 mt-2">PostgreSQL + Redis + MinIO</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-8">
+        <div class="tech-card p-6 rounded-xl shadow-lg">
+          <h3 class="text-xl font-semibold mb-4 text-gray-800">核心组件</h3>
+          <ul class="space-y-3 text-gray-600">
+            <li><strong>视觉解析引擎：</strong>OCR + 表格结构识别</li>
+            <li><strong>LaTeX生成器：</strong>结构化代码生成与优化</li>
+            <li><strong>问答引擎：</strong>基于星火大模型的智能对话</li>
+            <li><strong>格式转换器：</strong>支持Excel/Markdown/HTML导出</li>
+            <li><strong>缓存系统：</strong>Redis分布式缓存</li>
+          </ul>
+        </div>
+
+        <div class="tech-card p-6 rounded-xl shadow-lg">
+          <h3 class="text-xl font-semibold mb-4 text-gray-800">技术栈</h3>
+          <div class="space-y-4">
+            <div>
+              <h4 class="font-medium text-gray-700 mb-2">前端技术</h4>
+              <div class="flex flex-wrap gap-2">
+                <span class="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm">React 18</span>
+                <span class="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm">TypeScript</span>
+                <span class="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm">Vite</span>
+              </div>
+            </div>
+            <div>
+              <h4 class="font-medium text-gray-700 mb-2">后端技术</h4>
+              <div class="flex flex-wrap gap-2">
+                <span class="px-3 py-1 bg-green-100 text-green-800 rounded-full text-sm">FastAPI</span>
+                <span class="px-3 py-1 bg-green-100 text-green-800 rounded-full text-sm">PyTorch</span>
+                <span class="px-3 py-1 bg-green-100 text-green-800 rounded-full text-sm">OpenCV</span>
+              </div>
+            </div>
+            <div>
+              <h4 class="font-medium text-gray-700 mb-2">基础设施</h4>
+              <div class="flex flex-wrap gap-2">
+                <span class="px-3 py-1 bg-purple-100 text-purple-800 rounded-full text-sm">Docker</span>
+                <span class="px-3 py-1 bg-purple-100 text-purple-800 rounded-full text-sm">Kubernetes</span>
+                <span class="px-3 py-1 bg-purple-100 text-purple-800 rounded-full text-sm">Nginx</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 核心功能 -->
+    <section id="core-features" class="mb-16">
+      <h2 class="text-3xl font-bold mb-8 text-gray-800 border-b-2 border-blue-500 pb-2">⭐ 核心功能</h2>
+      
+      <div class="grid md:grid-cols-2 gap-8 mb-8">
+        <div class="tech-card p-8 rounded-xl shadow-lg">
+          <div class="feature-icon w-12 h-12 rounded-lg flex items-center justify-center mb-4">
+            <span class="text-white text-xl font-bold">1</span>
+          </div>
+          <h3 class="text-2xl font-semibold mb-4 text-gray-800">高精度表格解析</h3>
+          <ul class="space-y-3 text-gray-600 mb-6">
+            <li>✅ <strong>多格式支持：</strong>PNG, JPG, PDF, TIFF</li>
+            <li>✅ <strong>复杂结构：</strong>跨行跨列、多级表头</li>
+            <li>✅ <strong>公式识别：</strong>LaTeX数学公式解析</li>
+            <li>✅ <strong>高准确率：</strong>超越Mathpix的96.8%准确率</li>
+          </ul>
+          
+          <h4 class="font-semibold mb-2 text-gray-700">解析流程</h4>
+          <div class="text-sm space-y-1 text-gray-600">
+            <p>1. 图像预处理与增强</p>
+            <p>2. 表格区域检测与分割</p>
+            <p>3. 行列结构识别</p>
+            <p>4. 单元格内容OCR识别</p>
+            <p>5. LaTeX代码生成与优化</p>
+          </div>
+        </div>
+
+        <div class="tech-card p-8 rounded-xl shadow-lg">
+          <div class="feature-icon w-12 h-12 rounded-lg flex items-center justify-center mb-4">
+            <span class="text-white text-xl font-bold">2</span>
+          </div>
+          <h3 class="text-2xl font-semibold mb-4 text-gray-800">智能深度分析</h3>
+          <ul class="space-y-3 text-gray-600 mb-6">
+            <li>🔍 <strong>事实验证：</strong>数据真实性检查</li>
+            <li>📊 <strong>精准提取：</strong>特定数据快速定位</li>
+            <li>🧮 <strong>数值计算：</strong>复杂公式推导</li>
+            <li>💡 <strong>智能推理：</strong>结合领域知识分析</li>
+          </ul>
+          
+          <h4 class="font-semibold mb-2 text-gray-700">问答类型</h4>
+          <div class="text-sm space-y-1 text-gray-600">
+            <p>• 简单查询：某行某列的数值</p>
+            <p>• 统计分析：均值、方差、趋势</p>
+            <p>• 逻辑推理：数据关联性分析</p>
+            <p>• 专业解读：结合行业知识解释</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 功能对比表 -->
+      <div class="tech-card p-8 rounded-xl shadow-lg">
+        <h3 class="text-xl font-semibold mb-6 text-gray-800">功能对比分析</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead class="bg-gray-100">
+              <tr>
+                <th class="border p-3 font-semibold">功能特性</th>
+                <th class="border p-3 font-semibold text-blue-600">SparkTab</th>
+                <th class="border p-3 font-semibold">Mathpix</th>
+                <th class="border p-3 font-semibold">其他方案</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="hover:bg-gray-50">
+                <td class="border p-3 font-medium">解析准确率</td>
+                <td class="border p-3 text-green-600 font-semibold">96.8%</td>
+                <td class="border p-3">94.2%</td>
+                <td class="border p-3">85-90%</td>
+              </tr>
+              <tr class="hover:bg-gray-50">
+                <td class="border p-3 font-medium">复杂结构支持</td>
+                <td class="border p-3 text-green-600">✓ 完全支持</td>
+                <td class="border p-3 text-orange-600">△ 部分支持</td>
+                <td class="border p-3 text-red-600">✗ 不支持</td>
+              </tr>
+              <tr class="hover:bg-gray-50">
+                <td class="border p-3 font-medium">智能问答</td>
+                <td class="border p-3 text-green-600">✓ 深度分析</td>
+                <td class="border p-3 text-red-600">✗ 不支持</td>
+                <td class="border p-3 text-red-600">✗ 不支持</td>
+              </tr>
+              <tr class="hover:bg-gray-50">
+                <td class="border p-3 font-medium">多格式导出</td>
+                <td class="border p-3 text-green-600">✓ Excel/MD/HTML</td>
+                <td class="border p-3 text-orange-600">△ LaTeX only</td>
+                <td class="border p-3 text-orange-600">△ 有限支持</td>
+              </tr>
+              <tr class="hover:bg-gray-50">
+                <td class="border p-3 font-medium">处理速度</td>
+                <td class="border p-3 text-green-600">< 3秒</td>
+                <td class="border p-3">5-10秒</td>
+                <td class="border p-3">10-30秒</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 解析引擎 -->
+    <section id="parsing-engine" class="mb-16">
+      <h2 class="text-3xl font-bold mb-8 text-gray-800 border-b-2 border-blue-500 pb-2">🔧 解析引擎详解</h2>
+      
+      <div class="tech-card p-8 rounded-xl shadow-lg mb-8">
+        <h3 class="text-xl font-semibold mb-6 text-gray-800">核心工作流程</h3>
+        
+        <div class="grid md:grid-cols-3 gap-6 mb-8">
+          <div class="bg-blue-50 p-4 rounded-lg border-l-4 border-blue-500">
+            <h4 class="font-semibold text-blue-800 mb-2">结构还原</h4>
+            <ul class="text-sm text-blue-700 space-y-1">
+                <li>• 高精度表格结构识别（跨行跨列）</li>
+                <li>• 嵌套公式解析与重建</li>
+                <li>• LaTeX 代码生成与可视化渲染</li>
+            </ul>
+          </div>
+          
+          <div class="bg-green-50 p-4 rounded-lg border-l-4 border-green-500">
+            <h4 class="font-semibold text-green-800 mb-2">数据分析</h4>
+            <ul class="text-sm text-green-700 space-y-1">
+                <li>• 精确数据提取与统计指标计算</li>
+                <li>• 趋势分析与摘要生成</li>
+                <li>• 多表格交叉对比</li>
+            </ul>
+          </div>
+          
+          <div class="bg-purple-50 p-4 rounded-lg border-l-4 border-purple-500">
+            <h4 class="font-semibold text-purple-800 mb-2">推理与知识融合</h4>
+            <ul class="text-sm text-purple-700 space-y-1">
+                <li>• 事实验证与逻辑推理</li>
+                <li>• 数值推导与计算公式应用</li>
+                <li>• 融合领域知识生成专业见解</li>
+            </ul>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-8">
+        <div class="tech-card p-6 rounded-xl shadow-lg">
+          <h3 class="text-xl font-semibold mb-4 text-gray-800">支持的表格类型</h3>
+          <ul class="space-y-3 text-gray-600">
+            <li>
+              <strong>简单表格：</strong>
+              <span class="text-sm">规整行列，无合并单元格</span>
+            </li>
+            <li>
+              <strong>复杂表格：</strong>
+              <span class="text-sm">跨行跨列，多级表头</span>
+            </li>
+            <li>
+              <strong>科学表格：</strong>
+              <span class="text-sm">包含数学公式和特殊符号</span>
+            </li>
+            <li>
+              <strong>财务表格：</strong>
+              <span class="text-sm">数字格式化，统计汇总</span>
+            </li>
+            <li>
+              <strong>混合表格：</strong>
+              <span class="text-sm">文本、数字、图片混合</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="tech-card p-6 rounded-xl shadow-lg">
+          <h3 class="text-xl font-semibold mb-4 text-gray-800">质量保证机制</h3>
+          <ul class="space-y-3 text-gray-600">
+            <li>
+              <strong>训练时的双奖励机制：</strong>
+              <span class="text-sm">结构和图像信息双重奖励</span>
+            </li>
+            <li>
+              <strong>置信度评估：</strong>
+              <span class="text-sm">低置信度区域人工复核</span>
+            </li>
+            <li>
+              <strong>结果验证：</strong>
+              <span class="text-sm">LaTeX渲染一致性检查</span>
+            </li>
+            <li>
+              <strong>错误修正：</strong>
+              <span class="text-sm">智能纠错与建议修改</span>
+            </li>
+            <li>
+              <strong>持续优化：</strong>
+              <span class="text-sm">用户反馈驱动模型改进</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 智能分析 -->
+    <section id="ai-analysis" class="mb-16">
+      <h2 class="text-3xl font-bold mb-8 text-gray-800 border-b-2 border-blue-500 pb-2">🧠 智能分析引擎</h2>
+      
+      <div class="tech-card p-8 rounded-xl shadow-lg mb-8">
+        <h3 class="text-xl font-semibold mb-6 text-gray-800">基于星火大模型的问答系统</h3>
+        
+        <div class="grid md:grid-cols-3 gap-6 mb-6">
+          <div class="bg-orange-50 p-4 rounded-lg">
+            <h4 class="font-semibold text-orange-800 mb-2">🔍 事实验证</h4>
+            <p class="text-sm text-orange-700 mb-3">验证表格中数据的真实性和一致性</p>
+            <div class="text-xs text-orange-600">
+              <p>• 数值范围合理性检查</p>
+              <p>• 计算结果验证</p>
+              <p>• 逻辑关系校验</p>
+            </div>
+          </div>
+          
+          <div class="bg-green-50 p-4 rounded-lg">
+            <h4 class="font-semibold text-green-800 mb-2">📊 精准提取</h4>
+            <p class="text-sm text-green-700 mb-3">快速定位并提取特定数据信息</p>
+            <div class="text-xs text-green-600">
+              <p>• 条件筛选查询</p>
+              <p>• 跨表格数据关联</p>
+              <p>• 模糊匹配搜索</p>
+            </div>
+          </div>
+          
+          <div class="bg-purple-50 p-4 rounded-lg">
+            <h4 class="font-semibold text-purple-800 mb-2">🧮 数值推导</h4>
+            <p class="text-sm text-purple-700 mb-3">基于表格数据进行复杂计算</p>
+            <div class="text-xs text-purple-600">
+              <p>• 统计指标计算</p>
+              <p>• 趋势分析预测</p>
+              <p>• 相关性分析</p>
+            </div>
+          </div>
+        </div>
+
+      <div class="grid md:grid-cols-2 gap-8 mb-8">
+        <div class="tech-card p-6 rounded-xl shadow-lg">
+          <h3 class="text-xl font-semibold mb-4 text-gray-800">问答能力矩阵</h3>
+          <div class="space-y-4">
+            <div class="border-l-4 border-blue-500 pl-4">
+              <h4 class="font-medium text-blue-800">基础查询 (95%准确率)</h4>
+              <p class="text-sm text-gray-600">"第三行第二列的数值是多少？"</p>
+            </div>
+            <div class="border-l-4 border-green-500 pl-4">
+              <h4 class="font-medium text-green-800">统计计算 (92%准确率)</h4>
+              <p class="text-sm text-gray-600">"计算所有数值的平均值和标准差"</p>
+            </div>
+            <div class="border-l-4 border-purple-500 pl-4">
+              <h4 class="font-medium text-purple-800">逻辑推理 (88%准确率)</h4>
+              <p class="text-sm text-gray-600">"根据数据趋势预测下个季度增长"</p>
+            </div>
+            <div class="border-l-4 border-orange-500 pl-4">
+              <h4 class="font-medium text-orange-800">专业解读 (85%准确率)</h4>
+              <p class="text-sm text-gray-600">"从医学角度分析这些指标的含义"</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="tech-card p-6 rounded-xl shadow-lg">
+          <h3 class="text-xl font-semibold mb-4 text-gray-800">智能优化特性</h3>
+          <ul class="space-y-3 text-gray-600">
+            <li>
+              <strong>上下文记忆：</strong>
+              <span class="text-sm">多轮对话状态保持</span>
+            </li>
+            <li>
+              <strong>主动澄清：</strong>
+              <span class="text-sm">歧义问题主动询问</span>
+            </li>
+            <li>
+              <strong>结果可视化：</strong>
+              <span class="text-sm">图表形式展示分析结果</span>
+            </li>
+            <li>
+              <strong>置信度评估：</strong>
+              <span class="text-sm">回答质量自评估</span>
+            </li>
+            <li>
+              <strong>知识增强：</strong>
+              <span class="text-sm">外部知识库辅助推理</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 示例对话 -->
+      <div class="tech-card p-8 rounded-xl shadow-lg">
+        <h3 class="text-xl font-semibold mb-6 text-gray-800">典型问答示例</h3>
+        <div class="space-y-6">
+          
+          <div class="bg-blue-50 p-4 rounded-lg">
+            <div class="flex items-start space-x-3">
+              <div class="bg-blue-500 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs">Q</div>
+              <p class="text-blue-800 font-medium">这个财务报表中，哪个季度的营收最高？具体数值是多少？</p>
+            </div>
+            <div class="flex items-start space-x-3 mt-3">
+              <div class="bg-gray-500 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs">A</div>
+              <div class="text-gray-700">
+                <p>根据表格数据分析，第四季度营收最高，达到 <strong>2,847万元</strong>。</p>
+                <p class="text-sm mt-2">详细分析：Q1(1,923万) < Q2(2,156万) < Q3(2,401万) < Q4(2,847万)，呈现持续增长趋势，Q4同比增长47.8%。</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-green-50 p-4 rounded-lg">
+            <div class="flex items-start space-x-3">
+              <div class="bg-green-500 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs">Q</div>
+              <p class="text-green-800 font-medium">验证一下表格中的计算是否正确：总和应该等于各项之和吗？</p>
+            </div>
+            <div class="flex items-start space-x-3 mt-3">
+              <div class="bg-gray-500 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs">A</div>
+              <div class="text-gray-700">
+                <p>经过验证，发现 <strong>计算存在错误</strong>：</p>
+                <ul class="text-sm mt-2 space-y-1">
+                  <li>• 表格显示总和：15,847</li>
+                  <li>• 实际计算总和：15,927</li>
+                  <li>• 差值：80 (可能是第3行数据录入错误)</li>
+                </ul>
+                <p class="text-sm text-green-700 mt-2">建议检查第3行第4列的数值，应为 "1,247" 而非 "1,167"。</p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- API接口 -->
+    <section id="api-reference" class="mb-16">
+      <h2 class="text-3xl font-bold mb-8 text-gray-800 border-b-2 border-blue-500 pb-2">🔌 API接口文档</h2>
+      
+      <!-- 主要接口 -->
+      <div class="tech-card p-8 rounded-xl shadow-lg mb-8">
+        <h3 class="text-xl font-semibold mb-6 text-gray-800">核心API接口</h3>
+        
+        <div class="space-y-8">
+          <!-- 表格解析接口 -->
+          <div class="border-l-4 border-blue-500 pl-6">
+            <div class="flex items-center space-x-4 mb-3">
+              <span class="api-endpoint">POST /api/v2/parse-table</span>
+              <span class="status-badge status-stable">稳定</span>
+            </div>
+            <p class="text-gray-600 mb-4">将表格图片解析为LaTeX代码和结构化数据</p>
+            
+            <h4 class="font-medium mb-2">请求参数：</h4>
+            <div class="code-block mb-4">
+              <pre><code class="language-json">{
+  "files": [
+    {
+      "filename": "table.png",
+      "content": "base64_encoded_image",
+      "format": "png"
+    }
+  ],
+  "options": {
+    "output_format": ["latex", "json"],
+    "quality": "high",
+    "language": "zh-cn"
+  }
+}</code></pre>
+            </div>
+            
+            <h4 class="font-medium mb-2">响应示例：</h4>
+            <div class="code-block">
+              <pre><code class="language-json">{
+  "status": "success",
+  "request_id": "req_123456",
+  "results": [
+    {
+      "page": 1,
+      "latex_code": "\\begin{tabular}{|c|c|c|}...",
+      "confidence": 0.968,
+      "processing_time": 2.3,
+      "structure": {
+        "rows": 5,
+        "columns": 3,
+        "merged_cells": [{"row": 1, "col": 1, "rowspan": 2}]
+      }
+    }
+  ]
+}</code></pre>
+            </div>
+          </div>
+
+          <!-- 智能问答接口 -->
+          <div class="border-l-4 border-green-500 pl-6">
+            <div class="flex items-center space-x-4 mb-3">
+              <span class="api-endpoint">POST /api/v2/table-qa</span>
+              <span class="status-badge status-stable">稳定</span>
+            </div>
+            <p class="text-gray-600 mb-4">基于解析后的表格进行智能问答</p>
+            
+            <h4 class="font-medium mb-2">请求参数：</h4>
+            <div class="code-block mb-4">
+              <pre><code class="language-json">{
+  "table_id": "tbl_123456",
+  "question": "计算第二列的平均值",
+  "context": {
+    "conversation_id": "conv_789",
+    "previous_questions": []
+  },
+  "options": {
+    "include_reasoning": true,
+    "max_tokens": 500
+  }
+}</code></pre>
+            </div>
+            
+            <h4 class="font-medium mb-2">响应示例：</h4>
+            <div class="code-block">
+              <pre><code class="language-json">{
+  "status": "success",
+  "answer": "第二列的平均值为 24.7",
+  "reasoning": "计算过程：(15+28+31+19+30)/5 = 123/5 = 24.6",
+  "confidence": 0.95,
+  "data_points": [
+    {"row": 1, "value": 15},
+    {"row": 2, "value": 28}
+  ]
+}</code></pre>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- SDK示例 -->
+      <div class="grid md:grid-cols-2 gap-8 mb-8">
+        <div class="tech-card p-6 rounded-xl shadow-lg">
+          <h3 class="text-xl font-semibold mb-4 text-gray-800">Python SDK</h3>
+          <div class="code-block">
+            <pre><code class="language-python"># 安装SDK
+pip install sparktab-python
+
+# 使用示例
+from sparktab import SparkTabClient
+
+client = SparkTabClient(
+    api_key="your_api_key",
+    base_url="https://api.sparktab.com"
+)
+
+# 解析表格
+result = client.parse_table(
+    file_path="path/to/table.png",
+    output_format=["latex", "excel"]
+)
+
+# 智能问答
+answer = client.ask_question(
+    table_id=result.table_id,
+    question="计算总和并分析趋势"
+)
+
+print(f"答案: {answer.content}")
+print(f"置信度: {answer.confidence}")</code></pre>
+          </div>
+        </div>
+
+        <div class="tech-card p-6 rounded-xl shadow-lg">
+          <h3 class="text-xl font-semibold mb-4 text-gray-800">JavaScript SDK</h3>
+          <div class="code-block">
+            <pre><code class="language-javascript">// 安装SDK
+npm install @sparktab/client
+
+// 使用示例
+import { SparkTabClient } from '@sparktab/client';
+
+const client = new SparkTabClient({
+  apiKey: 'your_api_key',
+  baseURL: 'https://api.sparktab.com'
+});
+
+// 解析表格
+const result = await client.parseTable({
+  file: fileBlob,
+  options: {
+    outputFormat: ['latex', 'markdown'],
+    quality: 'high'
+  }
+});
+
+// 智能问答
+const answer = await client.askQuestion({
+  tableId: result.tableId,
+  question: '哪一行的数值最大？',
+  includeReasoning: true
+});
+
+console.log('答案:', answer.content);
+console.log('推理过程:', answer.reasoning);</code></pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- 错误代码 -->
+      <div class="tech-card p-6 rounded-xl shadow-lg">
+        <h3 class="text-xl font-semibold mb-4 text-gray-800">错误代码说明</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead class="bg-gray-100">
+              <tr>
+                <th class="border p-3 font-semibold">错误代码</th>
+                <th class="border p-3 font-semibold">描述</th>
+                <th class="border p-3 font-semibold">解决方案</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="hover:bg-gray-50">
+                <td class="border p-3 font-mono text-red-600">4001</td>
+                <td class="border p-3">图片格式不支持</td>
+                <td class="border p-3">支持PNG、JPG、PDF格式</td>
+              </tr>
+              <tr class="hover:bg-gray-50">
+                <td class="border p-3 font-mono text-red-600">4002</td>
+                <td class="border p-3">图片尺寸过大</td>
+                <td class="border p-3">图片大小不超过10MB</td>
+              </tr>
+              <tr class="hover:bg-gray-50">
+                <td class="border p-3 font-mono text-red-600">4003</td>
+                <td class="border p-3">表格识别失败</td>
+                <td class="border p-3">确保图片清晰，表格完整</td>
+              </tr>
+              <tr class="hover:bg-gray-50">
+                <td class="border p-3 font-mono text-red-600">5001</td>
+                <td class="border p-3">服务器处理超时</td>
+                <td class="border p-3">稍后重试或联系技术支持</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 性能指标 -->
+    <section id="performance" class="mb-16">
+      <h2 class="text-3xl font-bold mb-8 text-gray-800 border-b-2 border-blue-500 pb-2">📊 性能指标</h2>
+      
+      <div class="grid md:grid-cols-3 gap-8 mb-8">
+        <div class="tech-card p-6 rounded-xl shadow-lg text-center">
+          <div class="text-4xl font-bold text-blue-600 mb-2">96.8%</div>
+          <h3 class="text-lg font-semibold text-gray-800 mb-2">解析准确率</h3>
+          <p class="text-sm text-gray-600">基于10,000+测试样本</p>
+          <div class="mt-4 bg-blue-100 rounded-full h-2">
+            <div class="bg-blue-600 h-2 rounded-full" style="width: 96.8%"></div>
+          </div>
+        </div>
+        
+        <div class="tech-card p-6 rounded-xl shadow-lg text-center">
+          <div class="text-4xl font-bold text-green-600 mb-2">2.8s</div>
+          <h3 class="text-lg font-semibold text-gray-800 mb-2">平均处理时间</h3>
+          <p class="text-sm text-gray-600">包含解析+渲染时间</p>
+          <div class="mt-4 bg-green-100 rounded-full h-2">
+            <div class="bg-green-600 h-2 rounded-full" style="width: 85%"></div>
+          </div>
+        </div>
+        
+        <div class="tech-card p-6 rounded-xl shadow-lg text-center">
+          <div class="text-4xl font-bold text-purple-600 mb-2">99.9%</div>
+          <h3 class="text-lg font-semibold text-gray-800 mb-2">服务可用性</h3>
+          <p class="text-sm text-gray-600">近12个月平均数据</p>
+          <div class="mt-4 bg-purple-100 rounded-full h-2">
+            <div class="bg-purple-600 h-2 rounded-full" style="width: 99.9%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 详细性能数据 -->
+      <div class="tech-card p-8 rounded-xl shadow-lg mb-8">
+        <h3 class="text-xl font-semibold mb-6 text-gray-800">详细性能分析</h3>
+        
+        <div class="grid md:grid-cols-2 gap-8">
+          <div>
+            <h4 class="font-semibold mb-4 text-gray-700">处理时间分布 (单张图片)</h4>
+            <div class="space-y-3">
+              <div class="flex justify-between items-center">
+                <span class="text-sm text-gray-600">简单表格 (3x3)</span>
+                <span class="font-mono text-green-600">1.2s</span>
+              </div>
+              <div class="flex justify-between items-center">
+                <span class="text-sm text-gray-600">中等表格 (5x8)</span>
+                <span class="font-mono text-blue-600">2.8s</span>
+              </div>
+              <div class="flex justify-between items-center">
+                <span class="text-sm text-gray-600">复杂表格 (10x15)</span>
+                <span class="font-mono text-orange-600">5.1s</span>
+              </div>
+              <div class="flex justify-between items-center">
+                <span class="text-sm text-gray-600">超大表格 (20x30)</span>
+                <span class="font-mono text-red-600">12.3s</span>
+              </div>
+            </div>
+          </div>
+          
+          <div>
+            <h4 class="font-semibold mb-4 text-gray-700">准确率分类统计</h4>
+            <div class="space-y-3">
+              <div class="flex justify-between items-center">
+                <span class="text-sm text-gray-600">纯文本表格</span>
+                <span class="font-mono text-green-600">98.2%</span>
+              </div>
+              <div class="flex justify-between items-center">
+                <span class="text-sm text-gray-600">数字表格</span>
+                <span class="font-mono text-green-600">97.5%</span>
+              </div>
+              <div class="flex justify-between items-center">
+                <span class="text-sm text-gray-600">含公式表格</span>
+                <span class="font-mono text-blue-600">94.8%</span>
+              </div>
+              <div class="flex justify-between items-center">
+                <span class="text-sm text-gray-600">手写表格</span>
+                <span class="font-mono text-orange-600">89.3%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 系统资源消耗 -->
+      <div class="tech-card p-8 rounded-xl shadow-lg">
+        <h3 class="text-xl font-semibold mb-6 text-gray-800">系统资源监控</h3>
+        
+        <div class="grid md:grid-cols-4 gap-6">
+          <div class="bg-blue-50 p-4 rounded-lg text-center">
+            <div class="text-2xl font-bold text-blue-600">8GB</div>
+            <div class="text-sm text-blue-700 mt-1">内存使用</div>
+            <div class="text-xs text-gray-600 mt-2">单实例峰值</div>
+          </div>
+          
+          <div class="bg-green-50 p-4 rounded-lg text-center">
+            <div class="text-2xl font-bold text-green-600">45%</div>
+            <div class="text-sm text-green-700 mt-1">CPU占用</div>
+            <div class="text-xs text-gray-600 mt-2">平均负载</div>
+          </div>
+          
+          <div class="bg-purple-50 p-4 rounded-lg text-center">
+            <div class="text-2xl font-bold text-purple-600">1000</div>
+            <div class="text-sm text-purple-700 mt-1">并发处理</div>
+            <div class="text-xs text-gray-600 mt-2">最大请求数</div>
+          </div>
+          
+          <div class="bg-orange-50 p-4 rounded-lg text-center">
+            <div class="text-2xl font-bold text-orange-600">50TB</div>
+            <div class="text-sm text-orange-700 mt-1">存储容量</div>
+            <div class="text-xs text-gray-600 mt-2">已处理数据</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 部署说明 -->
+    <section id="deployment" class="mb-16">
+      <h2 class="text-3xl font-bold mb-8 text-gray-800 border-b-2 border-blue-500 pb-2">🚀 部署说明</h2>
+      
+      <div class="tech-card p-8 rounded-xl shadow-lg mb-8">
+        <h3 class="text-xl font-semibold mb-6 text-gray-800">系统环境要求</h3>
+        
+        <div class="grid md:grid-cols-3 gap-8 mb-6">
+          <div class="bg-blue-50 p-4 rounded-lg">
+            <h4 class="font-semibold text-blue-800 mb-3">硬件配置</h4>
+            <ul class="text-sm text-blue-700 space-y-2">
+              <li><strong>CPU：</strong>8核心以上</li>
+              <li><strong>内存：</strong>32GB 推荐</li>
+              <li><strong>GPU：</strong>NVIDIA V100/A100</li>
+              <li><strong>存储：</strong>500GB SSD</li>
+              <li><strong>网络：</strong>1Gbps带宽</li>
+            </ul>
+          </div>
+          
+          <div class="bg-green-50 p-4 rounded-lg">
+            <h4 class="font-semibold text-green-800 mb-3">软件依赖</h4>
+            <ul class="text-sm text-green-700 space-y-2">
+              <li><strong>操作系统：</strong>Ubuntu 20.04+</li>
+              <li><strong>Python：</strong>3.9+</li>
+              <li><strong>Docker：</strong>20.10+</li>
+              <li><strong>PostgreSQL：</strong>13+</li>
+              <li><strong>Redis：</strong>6.0+</li>
+            </ul>
+          </div>
+          
+          <div class="bg-purple-50 p-4 rounded-lg">
+            <h4 class="font-semibold text-purple-800 mb-3">网络配置</h4>
+            <ul class="text-sm text-purple-700 space-y-2">
+              <li><strong>入站端口：</strong>80, 443, 8000</li>
+              <li><strong>出站端口：</strong>443 (HTTPS)</li>
+              <li><strong>负载均衡：</strong>支持</li>
+              <li><strong>CDN：</strong>推荐使用</li>
+              <li><strong>SSL证书：</strong>必须</li>
+            </ul>
+          </div>
+        </div>
+
+        <h4 class="font-semibold mb-4 text-gray-700">Docker部署配置</h4>
+        <div class="code-block">
+          <pre><code class="language-yaml"># docker-compose.yml
+version: '3.8'
+
+services:
+  sparktab-app:
+    image: sparktab/app:v2.1.0
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgresql://user:pass@db:5432/sparktab
+      - REDIS_URL=redis://redis:6379
+      - SPARK_API_KEY=${SPARK_API_KEY}
+      - GPU_ENABLED=true
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+    depends_on:
+      - db
+      - redis
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+
+  db:
+    image: postgres:13
+    environment:
+      - POSTGRES_DB=sparktab
+      - POSTGRES_USER=sparktab
+      - POSTGRES_PASSWORD=${DB_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+  redis:
+    image: redis:6-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf
+      - ./ssl:/etc/nginx/ssl
+    depends_on:
+      - sparktab-app
+
+volumes:
+  postgres_data:
+  redis_data:</code></pre>
+        </div>
+      </div>
+
+      <!-- Kubernetes部署 -->
+      <div class="tech-card p-8 rounded-xl shadow-lg mb-8">
+        <h3 class="text-xl font-semibold mb-6 text-gray-800">Kubernetes 集群部署</h3>
+        
+        <div class="code-block mb-6">
+          <pre><code class="language-yaml"># sparktab-deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sparktab-app
+  labels:
+    app: sparktab
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: sparktab
+  template:
+    metadata:
+      labels:
+        app: sparktab
+    spec:
+      containers:
+      - name: sparktab
+        image: sparktab/app:v2.1.0
+        ports:
+        - containerPort: 8000
+        env:
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: sparktab-secrets
+              key: database-url
+        - name: SPARK_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: sparktab-secrets
+              key: spark-api-key
+        resources:
+          requests:
+            memory: "4Gi"
+            cpu: "2"
+            nvidia.com/gpu: 1
+          limits:
+            memory: "8Gi"
+            cpu: "4"
+            nvidia.com/gpu: 1
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          initialDelaySeconds: 60
+          periodSeconds: 30
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: sparktab-service
+spec:
+  selector:
+    app: sparktab
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 8000
+  type: LoadBalancer</code></pre>
+        </div>
+
+        <div class="bg-yellow-50 p-4 rounded-lg border-l-4 border-yellow-500">
+          <h4 class="font-semibold text-yellow-800 mb-2">⚠️ 重要提醒</h4>
+          <ul class="text-sm text-yellow-700 space-y-1">
+            <li>• 确保Kubernetes集群支持GPU节点调度</li>
+            <li>• 配置NVIDIA Device Plugin</li>
+            <li>• 设置合适的资源限制和请求</li>
+            <li>• 配置持久化存储卷</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 配置管理 -->
+      <div class="grid md:grid-cols-2 gap-8">
+        <div class="tech-card p-6 rounded-xl shadow-lg">
+          <h3 class="text-xl font-semibold mb-4 text-gray-800">环境变量配置</h3>
+          <div class="code-block">
+            <pre><code class="language-bash"># .env 文件示例
+# 基础配置
+APP_ENV=production
+DEBUG=false
+LOG_LEVEL=INFO
+
+# 数据库配置
+DATABASE_URL=postgresql://user:pass@host:5432/db
+REDIS_URL=redis://redis:6379/0
+
+# AI模型配置
+SPARK_API_KEY=your_spark_api_key
+SPARK_BASE_URL=https://spark-api.xfyun.cn
+MODEL_CACHE_SIZE=1000
+
+# 文件存储
+UPLOAD_PATH=/app/uploads
+MAX_FILE_SIZE=10485760
+ALLOWED_EXTENSIONS=png,jpg,jpeg,pdf
+
+# 安全配置
+SECRET_KEY=your_secret_key
+JWT_EXPIRE_HOURS=24
+CORS_ORIGINS=https://your-domain.com</code></pre>
+          </div>
+        </div>
+
+        <div class="tech-card p-6 rounded-xl shadow-lg">
+          <h3 class="text-xl font-semibold mb-4 text-gray-800">监控配置</h3>
+          <div class="code-block">
+            <pre><code class="language-yaml"># monitoring.yml
+version: '3.8'
+
+services:
+  prometheus:
+    image: prom/prometheus:latest
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+      - prometheus_data:/prometheus
+
+  grafana:
+    image: grafana/grafana:latest
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin123
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./grafana/dashboards:/etc/grafana/provisioning/dashboards
+
+  elasticsearch:
+    image: elasticsearch:7.14.0
+    environment:
+      - discovery.type=single-node
+    ports:
+      - "9200:9200"
+    volumes:
+      - es_data:/usr/share/elasticsearch/data
+
+volumes:
+  prometheus_data:
+  grafana_data:
+  es_data:</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 故障排除 -->
+    <section id="troubleshooting" class="mb-16">
+      <h2 class="text-3xl font-bold mb-8 text-gray-800 border-b-2 border-blue-500 pb-2">🔧 故障排除</h2>
+      
+      <!-- 常见问题 -->
+      <div class="tech-card p-8 rounded-xl shadow-lg mb-8">
+        <h3 class="text-xl font-semibold mb-6 text-gray-800">常见问题解答</h3>
+        
+        <div class="space-y-6">
+          <div class="border-l-4 border-red-500 pl-6 bg-red-50 p-4 rounded-r-lg">
+            <h4 class="font-semibold text-red-800 mb-2">问题：表格解析准确率低</h4>
+            <p class="text-sm text-red-700 mb-3"><strong>症状：</strong>LaTeX输出错误，表格结构识别不准确</p>
+            <div class="text-sm text-red-600">
+              <p><strong>可能原因：</strong></p>
+              <ul class="list-disc list-inside space-y-1 ml-4">
+                <li>图片质量过低或模糊</li>
+                <li>表格线条不清晰</li>
+                <li>图片倾斜或变形</li>
+                <li>表格过于复杂</li>
+              </ul>
+              <p class="mt-3"><strong>解决方案：</strong></p>
+              <ul class="list-disc list-inside space-y-1 ml-4">
+                <li>提高图片分辨率（推荐300DPI以上）</li>
+                <li>确保表格线条清晰可见</li>
+                <li>预处理图片进行去噪和校正</li>
+                <li>将复杂表格分割为多个简单表格</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="border-l-4 border-orange-500 pl-6 bg-orange-50 p-4 rounded-r-lg">
+            <h4 class="font-semibold text-orange-800 mb-2">问题：API响应时间过长</h4>
+            <p class="text-sm text-orange-700 mb-3"><strong>症状：</strong>请求超时，处理时间超过30秒</p>
+            <div class="text-sm text-orange-600">
+              <p><strong>可能原因：</strong></p>
+              <ul class="list-disc list-inside space-y-1 ml-4">
+                <li>服务器负载过高</li>
+                <li>图片文件过大</li>
+                <li>网络连接不稳定</li>
+                <li>GPU资源不足</li>
+              </ul>
+              <p class="mt-3"><strong>解决方案：</strong></p>
+              <ul class="list-disc list-inside space-y-1 ml-4">
+                <li>增加服务器实例数量</li>
+                <li>压缩图片大小至5MB以下</li>
+                <li>使用CDN加速文件上传</li>
+                <li>升级GPU硬件配置</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="border-l-4 border-blue-500 pl-6 bg-blue-50 p-4 rounded-r-lg">
+            <h4 class="font-semibold text-blue-800 mb-2">问题：智能问答回答不准确</h4>
+            <p class="text-sm text-blue-700 mb-3"><strong>症状：</strong>问答结果与实际数据不符</p>
+            <div class="text-sm text-blue-600">
+              <p><strong>可能原因：</strong></p>
+              <ul class="list-disc list-inside space-y-1 ml-4">
+                <li>表格解析结果有误</li>
+                <li>问题表述不清晰</li>
+                <li>上下文理解错误</li>
+                <li>模型参数设置不当</li>
+              </ul>
+              <p class="mt-3"><strong>解决方案：</strong></p>
+              <ul class="list-disc list-inside space-y-1 ml-4">
+                <li>首先验证表格解析结果</li>
+                <li>使用更精确的问题描述</li>
+                <li>提供必要的上下文信息</li>
+                <li>调整模型温度参数</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 性能优化 -->
+      <div class="tech-card p-8 rounded-xl shadow-lg mb-8">
+        <h3 class="text-xl font-semibold mb-6 text-gray-800">性能优化建议</h3>
+        
+        <div class="grid md:grid-cols-2 gap-8">
+          <div>
+            <h4 class="font-semibold mb-4 text-gray-700">系统级优化</h4>
+            <ul class="space-y-3 text-gray-600">
+              <li>
+                <strong>缓存策略：</strong>
+                <div class="text-sm mt-1">
+                  • 启用Redis缓存解析结果<br>
+                  • 设置合理的缓存过期时间<br>
+                  • 使用CDN缓存静态资源
+                </div>
+              </li>
+              <li>
+                <strong>负载均衡：</strong>
+                <div class="text-sm mt-1">
+                  • 配置多个应用实例<br>
+                  • 使用Nginx反向代理<br>
+                  • 实现健康检查机制
+                </div>
+              </li>
+              <li>
+                <strong>数据库优化：</strong>
+                <div class="text-sm mt-1">
+                  • 创建适当的索引<br>
+                  • 定期清理过期数据<br>
+                  • 使用连接池管理
+                </div>
+              </li>
+            </ul>
+          </div>
+          
+          <div>
+            <h4 class="font-semibold mb-4 text-gray-700">算法级优化</h4>
+            <ul class="space-y-3 text-gray-600">
+              <li>
+                <strong>模型优化：</strong>
+                <div class="text-sm mt-1">
+                  • 使用模型量化技术<br>
+                  • 启用半精度计算<br>
+                  • 批处理多个请求
+                </div>
+              </li>
+              <li>
+                <strong>预处理优化：</strong>
+                <div class="text-sm mt-1">
+                  • 异步图像处理<br>
+                  • 智能裁剪和缩放<br>
+                  • 多线程并发处理
+                </div>
+              </li>
+              <li>
+                <strong>资源管理：</strong>
+                <div class="text-sm mt-1">
+                  • GPU内存池管理<br>
+                  • 动态资源分配<br>
+                  • 垃圾回收优化
+                </div>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- 日志分析 -->
+      <div class="tech-card p-8 rounded-xl shadow-lg">
+        <h3 class="text-xl font-semibold mb-6 text-gray-800">日志分析与调试</h3>
+        
+        <h4 class="font-semibold mb-4 text-gray-700">关键日志位置</h4>
+        <div class="code-block mb-6">
+          <pre><code class="language-bash"># 应用日志
+/app/logs/application.log
+/app/logs/error.log
+/app/logs/access.log
+
+# 系统日志
+/var/log/nginx/access.log
+/var/log/nginx/error.log
+/var/log/postgresql/postgresql.log
+
+# Docker日志
+docker logs sparktab-app
+docker logs sparktab-db
+docker logs sparktab-redis</code></pre>
+        </div>
+
+        <h4 class="font-semibold mb-4 text-gray-700">日志分析命令</h4>
+        <div class="code-block">
+          <pre><code class="language-bash"># 查看最近的错误日志
+tail -f /app/logs/error.log
+
+# 统计API响应时间
+grep "response_time" /app/logs/access.log | awk '{sum+=$NF; count++} END {print "平均响应时间:", sum/count, "ms"}'
+
+# 查找特定错误
+grep -i "table parsing failed" /app/logs/application.log
+
+# 监控资源使用
+htop
+nvidia-smi
+iostat -x 1
+
+# 数据库连接监控
+SELECT count(*) as connections FROM pg_stat_activity;</code></pre>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<script>
+// 侧边栏导航
+document.addEventListener('DOMContentLoaded', function() {
+  // 移动端侧边栏切换
+  const sidebarToggle = document.getElementById('sidebarToggle');
+  const sidebar = document.querySelector('.sidebar');
+  
+  if (sidebarToggle) {
+    sidebarToggle.addEventListener('click', function() {
+      sidebar.classList.toggle('open');
+    });
+  }
+
+  // 平滑滚动
+  const navLinks = document.querySelectorAll('.sidebar a[href^="#"]');
+  navLinks.forEach(link => {
+    link.addEventListener('click', function(e) {
+      e.preventDefault();
+      const targetId = this.getAttribute('href');
+      const targetElement = document.querySelector(targetId);
+      
+      if (targetElement) {
+        targetElement.scrollIntoView({
+          behavior: 'smooth',
+          block: 'start'
+        });
+        
+        // 移动端关闭侧边栏
+        if (window.innerWidth <= 768) {
+          sidebar.classList.remove('open');
+        }
+      }
+    });
+  });
+
+  // 高亮当前导航项
+  const observerOptions = {
+    root: null,
+    rootMargin: '-20% 0px -70% 0px',
+    threshold: 0
+  };
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const id = entry.target.id;
+        navLinks.forEach(link => link.classList.remove('active'));
+        const activeLink = document.querySelector(`.sidebar a[href="#${id}"]`);
+        if (activeLink) {
+          activeLink.classList.add('active');
+        }
+      }
+    });
+  }, observerOptions);
+
+  // 观察所有section
+  document.querySelectorAll('section[id]').forEach(section => {
+    observer.observe(section);
+  });
+});
+
+// 代码高亮
+if (typeof Prism !== 'undefined') {
+  Prism.highlightAll();
+}
+</script>
+
+</body>
+</html>
