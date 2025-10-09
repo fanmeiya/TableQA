@@ -6,7 +6,7 @@ import os
 # 全局变量缓存模型，避免重复加载
 _model = None
 _processor = None
-os.environ["CUDA_VISIBLE_DEVICES"] = "3"  # 设置使用的 GPU 设备
+os.environ["CUDA_VISIBLE_DEVICES"] = "2"  # 设置使用的 GPU 设备
 
 def load_model():
     """加载 Qwen-VL 模型和处理器"""

@@ -7,7 +7,6 @@
         <img src="../assets/logo.png" alt="SparkTab logo" class="w-10 h-10 rounded-md shadow-md">
         <span class="font-semibold text-2xl">SparkTab</span>
       </div>
-      <div class="hidden sm:block text-sm italic opacity-80">见微知著 · 面向复杂表格的智能解析与问答</div>
       <div class="flex items-center space-x-2">
         <button class="text-sm bg-gradient-to-r from-indigo-500 via-blue-400 to-cyan-400 text-white px-3 py-1 rounded-md shadow hover:from-indigo-600 hover:to-blue-500 transition-colors" @click="showProfile">个人中心</button>
       </div>
@@ -56,6 +55,7 @@
           >
           <div class="mt-5 flex-grow overflow-y-auto custom-scrollbar">
             <h4 class="font-medium text-gray-600 mb-2">已上传文件</h4>
+            <!-- 文件列表 -->
             <div class="space-y-2">
               <div
                 v-for="(file, idx) in selectedFiles"
@@ -63,7 +63,15 @@
                 class="flex items-center justify-between bg-gray-100 p-2 rounded shadow-sm"
               >
                 <div class="flex-1 mr-2">
-                  <div class="truncate text-gray-700">{{ file.name }}</div>
+                  <!-- 点击文件名触发预览 -->
+                  <div
+                    class="truncate text-blue-500 cursor-pointer hover:underline"
+                    style="max-width: 200px;"
+                    @click="previewFile(idx)"
+                    :title="file.name" 
+                  >
+                    {{ file.name }}
+                  </div>
                   <div class="text-xs" :class="{
                     'text-blue-500': processingStatus[idx] === 'processing',
                     'text-green-500': processingStatus[idx] === 'completed',
@@ -165,6 +173,17 @@
         </div>
       </aside>
     </div>
+
+    <!-- 图片预览弹窗 -->
+    <div v-if="previewDialog" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
+      <div class="bg-white rounded-lg shadow-lg p-6 max-w-[90vw] max-h-[90vh] overflow-auto">
+        <h3 class="text-lg font-semibold mb-3 text-gray-800">图片预览</h3>
+        <img :src="previewImage" alt="预览图片" class="max-w-full h-auto mx-auto" style="max-height: 80vh; max-width: 80vw;">
+        <div class="mt-4 flex justify-end">
+          <button class="px-4 py-2 bg-indigo-500 text-white rounded hover:bg-indigo-600" @click="closePreview">关闭</button>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -188,7 +207,9 @@ export default {
       profileDialog: false,
       profileInfo: null,
       profileLoading: false,
-      profileError: ''
+      profileError: '',
+      previewDialog: false,
+      previewImage: ''
     }
   },
     watch: {
@@ -670,6 +691,21 @@ export default {
         this.profileError = '网络错误或服务器异常';
         this.profileLoading = false;
       }
+    },
+    previewFile(index) {
+      // 设置预览图片路径并打开对话框
+      const file = this.selectedFiles[index];
+      if (file) {
+        this.previewImage = URL.createObjectURL(file);
+        this.previewDialog = true;
+      }
+    },
+    closePreview() {
+      if (this.previewImage) {
+      URL.revokeObjectURL(this.previewImage); // 释放 URL
+      this.previewImage = '';
+      }
+      this.previewDialog = false;
     }
   },
   mounted() {
@@ -701,5 +737,14 @@ export default {
 }
 .custom-scrollbar::-webkit-scrollbar-track {
   background-color: rgba(0, 0, 0, 0.05);
+}
+/* 图片预览弹窗样式 */
+img {
+  max-width: 80vw; /* 图片最大宽度为浏览器窗口的80% */
+  max-height: 80vh; 
+}
+
+div[max-w] {
+  overflow: auto; /* 如果内容超出容器，允许滚动 */
 }
 </style>
